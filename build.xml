@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project default="build">
+
+<!-- APPLICATION METADATA -->
+<property name="mdpc.name" value="mdvl-highlight-pointer"/>
+<property name="mdpc.section" value="x11"/>
+<property name="mdpc.descrs" value="Highlight mouse pointer/cursor using a dot"/>
+<property name="mdpc.arch" value="any"/>
+<property name="mdpc.bdep"
+	>libxi-dev, libx11-dev, libxext-dev, libxfixes-dev</property>
+<property name="mdpc.descrl">
+ Tool to highlight the current mouse cursor position.
+ It can be configured to be more visible than the regular cursors, indicate
+ when clicks are performed and most importantly: It stays visible also in VMs
+ when using screen share with Zoom or similar!
+</property>
+<property name="mdpc.copyright.file"><![CDATA[
+License: Expat
+ MIT License
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+Files: highlight-pointer/*
+Copyright: Copyright (c) 2020 Sven Willner <sven.willner@yfx.de>
+License: Expat
+
+Files: debian-changelog.txt build.xml debian/*
+Copyright: 2021 Ma_Sys.ma <Ma_Sys.ma@web.de>
+License: Expat
+]]></property>
+
+<property name="mdpc.file.install">
+highlight-pointer/highlight-pointer /usr/bin
+</property>
+
+<!-- PART OF TPL HERE FOR USE IN BUILD -->
+<property environment="env"/>
+<condition property="masysma.internal.includepath.rel" value="${env.MDVL_CI_PHOENIX_ROOT}" else=".."><isset property="env.MDVL_CI_PHOENIX_ROOT"/></condition>
+<property name="masysma.internal.includepath" location="${masysma.internal.includepath.rel}"/>
+
+<!-- SPECIFIC BUILD -->
+<target name="download">
+	<masysma_require_artifact masysmaartifact="highlight-pointer.git"
+		masysmaatarget="highlight-pointer"
+		masysmaadef="https://github.com/swillner/highlight-pointer"/>
+</target>
+
+<target name="build" depends="download">
+	<exec executable="make" dir="highlight-pointer" failonerror="true"/>
+</target>
+
+<target name="clean"><delete dir="highlight-pointer"/></target>
+<target name="dist-clean" depends="clean"/>
+
+<!-- CI INTEGRATION -->
+<target name="package_triggered" depends="package">
+	<property name="masysma.ci.trigger" value="newver"/>
+</target>
+<target name="package_triggered_i386" depends="package">
+	<property name="masysma.ci.trigger"     value="newver"/>
+	<property name="masysma.ci.runenv"      value="ssh"/>
+	<property name="masysma.ci.runenv.name" value="i386"/>
+</target>
+<target name="package_triggered_armhf" depends="package">
+	<property name="masysma.ci.trigger"     value="newver"/>
+	<property name="masysma.ci.runenv"      value="ssh"/>
+	<property name="masysma.ci.runenv.name" value="armhf"/>
+</target>
+
+<!-- TPL IMPORT (PARTIALLY GIVEN ABOVE) -->
+<property name="masysma.internal.loadpath" value="${masysma.internal.includepath}/co-build/ant-build-template.xml"/>
+<condition property="masysma.internal.load" value="file://${masysma.internal.loadpath}" else="https://raw.githubusercontent.com/m7a/co-build/master/ant-build-template.xml"><resourceexists><file file="${masysma.internal.loadpath}"/></resourceexists></condition>
+<import><url url="${masysma.internal.load}"/></import>
+
+</project>
